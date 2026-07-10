@@ -1,0 +1,6 @@
+{
+  "name": "Gyan Vincent's Personal Website",
+  "description": "A highly polished personal portfolio and blog featuring service lists, testimonials, a dynamic 'Ask Vincent' chatbot powered by LLaMA 3.3 via Groq, and full contact forms.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

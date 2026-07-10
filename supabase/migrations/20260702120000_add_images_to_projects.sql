@@ -1,0 +1,2 @@
+ALTER TABLE public.projects
+ADD COLUMN IF NOT EXISTS images text[] NOT NULL DEFAULT '{}';
