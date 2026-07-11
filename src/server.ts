@@ -5,12 +5,27 @@ import path from "path";
 import { createServer as createViteServer } from "vite";
 import { supabaseAdmin } from "./integrations/supabase/client.server";
 import { GoogleGenAI } from "@google/genai";
+import cors from "cors";
 
 const app = express();
 
+app.use(
+  cors({
+    origin: [
+      "http://localhost:5173",
+      "http://localhost:3000",
+      "https://vintech-ai.netlify.app",
+      "https://vintechai.royalbytetech.com",
+    ],
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  }),
+);
+
+app.options("/{*splat}", cors()); // Enable pre-flight for all routes
+
 // JSON parser for APIs
 app.use(express.json());
-
 // 1. Sitemap API Endpoint
 app.get("/sitemap.xml", (req, res) => {
   const protocol = req.headers["x-forwarded-proto"] || req.protocol || "https";
@@ -167,7 +182,6 @@ ${context}`;
     }
   }
 });
-
 
 // 3. Static asset serving / Vite routing (ONLY if not Vercel Serverless Function)
 if (process.env.VERCEL !== "1") {
