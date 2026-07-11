@@ -165,38 +165,9 @@ ${context}`;
       console.error("Gemini API execution error", err);
       return res.status(500).send("Internal server error during chat completion (Gemini)");
     }
-  } else {
-    // Fallback to Groq API
-    try {
-      const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${groqKey}`,
-        },
-        body: JSON.stringify({
-          model: "llama-3.3-70b-versatile",
-          messages: [{ role: "system", content: system }, ...messages.slice(-12)],
-          temperature: 0.6,
-          max_tokens: 600,
-        }),
-      });
-
-      if (!groqRes.ok) {
-        const t = await groqRes.text();
-        console.error("groq error", groqRes.status, t);
-        return res.status(502).send(`AI error: ${groqRes.status}`);
-      }
-
-      const data = await groqRes.json();
-      const reply = data?.choices?.[0]?.message?.content ?? "Sorry, no response.";
-      return res.json({ reply });
-    } catch (err) {
-      console.error("Chat API execution error (Groq)", err);
-      return res.status(500).send("Internal server error during chat completion (Groq)");
-    }
   }
 });
+
 
 // 3. Static asset serving / Vite routing (ONLY if not Vercel Serverless Function)
 if (process.env.VERCEL !== "1") {
@@ -212,16 +183,17 @@ if (process.env.VERCEL !== "1") {
       console.log("Starting production server serving static dist folder...");
       const distPath = path.join(process.cwd(), "dist");
       app.use(express.static(distPath));
-      app.get("*", (req, res) => {
+      app.get("/*", (req, res) => {
         res.sendFile(path.join(distPath, "index.html"));
       });
     }
-
-    const PORT = 3000;
-    app.listen(PORT, "0.0.0.0", () => {
-      console.log(`Server running on http://0.0.0.0:${PORT}`);
-    });
   };
+
+  const PORT = Number(process.env.PORT) || 3000;
+
+  app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Server running on port ${PORT}`);
+  });
 
   setupFrontend().catch((err) => {
     console.error("Failed to start server", err);
